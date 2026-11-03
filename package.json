@@ -1,0 +1,26 @@
+{
+  "name": "mohana-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright + Cucumber BDD framework in TypeScript with Dev, QA, and Stage projects",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:dev": "cross-env ENV=dev cucumber-js",
+    "test:qa": "cross-env ENV=qa cucumber-js",
+    "test:stage": "cross-env ENV=stage cucumber-js",
+    "test:smoke": "cross-env ENV=qa cucumber-js --tags @smoke",
+    "test:headed": "cross-env ENV=qa HEADED=true cucumber-js",
+    "report": "echo Open reports/cucumber-report.html"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.64.1",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.9",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6"
+  }
+}
