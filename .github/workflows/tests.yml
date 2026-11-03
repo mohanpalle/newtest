@@ -1,0 +1,76 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to test
+        type: choice
+        options:
+          - qa
+          - dev
+          - stage
+        default: qa
+      tags:
+        description: Optional Cucumber tag expression, for example @smoke
+        required: false
+        type: string
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cucumber:
+    name: Cucumber (${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+      ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+      CUCUMBER_TAGS: ${{ github.event_name == 'workflow_dispatch' && inputs.tags || '' }}
+      # Optional repository secrets. Blank values keep the Sauce Demo defaults.
+      DEV_BASE_URL: ${{ secrets.DEV_BASE_URL }}
+      QA_BASE_URL: ${{ secrets.QA_BASE_URL }}
+      STAGE_BASE_URL: ${{ secrets.STAGE_BASE_URL }}
+      STANDARD_USER: ${{ secrets.STANDARD_USER }}
+      LOCKED_OUT_USER: ${{ secrets.LOCKED_OUT_USER }}
+      PASSWORD: ${{ secrets.PASSWORD }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Cucumber
+        run: |
+          if [ -n "$CUCUMBER_TAGS" ]; then
+            npx cross-env ENV="$ENV" cucumber-js --tags "$CUCUMBER_TAGS"
+          else
+            npx cross-env ENV="$ENV" cucumber-js
+          fi
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report-${{ env.ENV }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14

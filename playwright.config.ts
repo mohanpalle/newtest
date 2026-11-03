@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
+import { readEnv } from './src/config/read-env';
 
 dotenv.config({ quiet: true });
 
@@ -24,21 +25,21 @@ export default defineConfig({
       name: 'dev',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.DEV_BASE_URL ?? sauceDemoUrl,
+        baseURL: readEnv('DEV_BASE_URL', sauceDemoUrl),
       },
     },
     {
       name: 'qa',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.QA_BASE_URL ?? sauceDemoUrl,
+        baseURL: readEnv('QA_BASE_URL', sauceDemoUrl),
       },
     },
     {
       name: 'stage',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.STAGE_BASE_URL ?? sauceDemoUrl,
+        baseURL: readEnv('STAGE_BASE_URL', sauceDemoUrl),
       },
     },
   ],

@@ -24,6 +24,14 @@ Copy `.env.example` to `.env` if you want to override URLs or credentials.
 
 After a run, open `reports/cucumber-report.html`. Failed scenarios also save a screenshot under `reports/`.
 
+## CI
+
+GitHub Actions runs the QA suite on every push to `main` or `master` and on every pull request (`.github/workflows/tests.yml`). The HTML report and failure screenshots are uploaded as the `cucumber-report-qa` artifact.
+
+Run another environment from the Actions tab with **Run workflow**. You can choose `dev`, `qa`, or `stage`, and optionally pass a Cucumber tag such as `@smoke`.
+
+These repository secrets override the Sauce Demo defaults when they are set: `DEV_BASE_URL`, `QA_BASE_URL`, `STAGE_BASE_URL`, `STANDARD_USER`, `LOCKED_OUT_USER`, `PASSWORD`.
+
 ## Layout
 
 ```

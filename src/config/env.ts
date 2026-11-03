@@ -1,4 +1,5 @@
 import playwrightConfig from '../../playwright.config';
+import { readEnv } from './read-env';
 
 export type EnvName = 'dev' | 'qa' | 'stage';
 
@@ -29,12 +30,12 @@ export function getBaseUrl(): string {
 
 export function getCredentials() {
   return {
-    standardUser: process.env.STANDARD_USER ?? 'standard_user',
-    lockedOutUser: process.env.LOCKED_OUT_USER ?? 'locked_out_user',
-    password: process.env.PASSWORD ?? 'secret_sauce',
+    standardUser: readEnv('STANDARD_USER', 'standard_user'),
+    lockedOutUser: readEnv('LOCKED_OUT_USER', 'locked_out_user'),
+    password: readEnv('PASSWORD', 'secret_sauce'),
   };
 }
 
 export function isHeaded(): boolean {
-  return process.env.HEADED === 'true';
+  return process.env.HEADED === 'false';
 }
