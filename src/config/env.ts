@@ -1,5 +1,5 @@
 import playwrightConfig from '../../playwright.config';
-import { readEnv } from './read-env';
+import { requireEnv } from './read-env';
 
 export type EnvName = 'dev' | 'qa' | 'stage';
 
@@ -30,9 +30,9 @@ export function getBaseUrl(): string {
 
 export function getCredentials() {
   return {
-    standardUser: readEnv('STANDARD_USER', 'standard_user'),
-    lockedOutUser: readEnv('LOCKED_OUT_USER', 'locked_out_user'),
-    password: readEnv('PASSWORD', 'secret_sauce'),
+    standardUser: requireEnv('STANDARD_USER'),
+    lockedOutUser: requireEnv('LOCKED_OUT_USER'),
+    password: requireEnv('PASSWORD'),
   };
 }
 

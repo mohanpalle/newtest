@@ -35,7 +35,8 @@ jobs:
       CI: true
       ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
       CUCUMBER_TAGS: ${{ github.event_name == 'workflow_dispatch' && inputs.tags || '' }}
-      # Optional repository secrets. Blank values keep the Sauce Demo defaults.
+      # Required repository secrets: STANDARD_USER, LOCKED_OUT_USER, PASSWORD.
+      # Base URL secrets are optional.
       DEV_BASE_URL: ${{ secrets.DEV_BASE_URL }}
       QA_BASE_URL: ${{ secrets.QA_BASE_URL }}
       STAGE_BASE_URL: ${{ secrets.STAGE_BASE_URL }}

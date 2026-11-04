@@ -9,7 +9,7 @@ npm install
 npx playwright install chromium
 ```
 
-Copy `.env.example` to `.env` if you want to override URLs or credentials.
+Copy `.env.example` to `.env` and set `STANDARD_USER`, `LOCKED_OUT_USER`, and `PASSWORD`. `.env` is not committed.
 
 ## Run tests
 
@@ -30,7 +30,7 @@ GitHub Actions runs the QA suite on every push to `main` or `master` and on ever
 
 Run another environment from the Actions tab with **Run workflow**. You can choose `dev`, `qa`, or `stage`, and optionally pass a Cucumber tag such as `@smoke`.
 
-These repository secrets override the Sauce Demo defaults when they are set: `DEV_BASE_URL`, `QA_BASE_URL`, `STAGE_BASE_URL`, `STANDARD_USER`, `LOCKED_OUT_USER`, `PASSWORD`.
+Add these repository secrets before the workflow can log in: `STANDARD_USER`, `LOCKED_OUT_USER`, and `PASSWORD`. Optional URL secrets are `DEV_BASE_URL`, `QA_BASE_URL`, and `STAGE_BASE_URL`.
 
 ## Layout
 

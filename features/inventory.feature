@@ -5,7 +5,7 @@ Feature: Sauce Demo inventory
 
   Background:
     Given I am on the login page
-    When I login as "standard_user"
+    When I login as "standard"
     Then I should see the products inventory
 
   @smoke @cart

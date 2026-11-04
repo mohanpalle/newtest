@@ -6,11 +6,11 @@ Feature: Sauce Demo login
   @smoke @login
   Scenario: Successful login with a standard user
     Given I am on the login page
-    When I login as "standard_user"
+    When I login as "standard"
     Then I should see the products inventory
 
   @regression @login
   Scenario: Locked out user cannot sign in
     Given I am on the login page
-    When I login as "locked_out_user"
+    When I login as "locked out"
     Then I should see a locked out error

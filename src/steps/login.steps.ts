@@ -10,11 +10,14 @@ Given('I am on the login page', async function (this: CustomWorld) {
 When('I login as {string}', async function (this: CustomWorld, userType: string) {
   const credentials = getCredentials();
   const users: Record<string, string> = {
-    standard_user: credentials.standardUser,
-    locked_out_user: credentials.lockedOutUser,
+    standard: credentials.standardUser,
+    'locked out': credentials.lockedOutUser,
   };
 
-  const username = users[userType] ?? userType;
+  const username = users[userType];
+  if (!username) {
+    throw new Error(`Unknown user "${userType}". Use "standard" or "locked out".`);
+  }
   await this.loginPage.login(username, credentials.password);
 });
 
