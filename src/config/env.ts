@@ -37,5 +37,5 @@ export function getCredentials() {
 }
 
 export function isHeaded(): boolean {
-  return process.env.HEADED === 'false';
+  return process.env.HEADED === 'true';
 }
