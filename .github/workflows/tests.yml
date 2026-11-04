@@ -31,18 +31,12 @@ jobs:
     name: Cucumber (${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Picks up secrets stored on this GitHub Environment, and repository secrets.
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
     env:
       CI: true
       ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
       CUCUMBER_TAGS: ${{ github.event_name == 'workflow_dispatch' && inputs.tags || '' }}
-      # Required repository secrets: STANDARD_USER, LOCKED_OUT_USER, PASSWORD.
-      # Base URL secrets are optional.
-      DEV_BASE_URL: ${{ secrets.DEV_BASE_URL }}
-      QA_BASE_URL: ${{ secrets.QA_BASE_URL }}
-      STAGE_BASE_URL: ${{ secrets.STAGE_BASE_URL }}
-      STANDARD_USER: ${{ secrets.STANDARD_USER }}
-      LOCKED_OUT_USER: ${{ secrets.LOCKED_OUT_USER }}
-      PASSWORD: ${{ secrets.PASSWORD }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -60,11 +54,36 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Cucumber
+        env:
+          STANDARD_USER: ${{ secrets.STANDARD_USER }}
+          LOCKED_OUT_USER: ${{ secrets.LOCKED_OUT_USER }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          DEV_BASE_URL: ${{ secrets.DEV_BASE_URL }}
+          QA_BASE_URL: ${{ secrets.QA_BASE_URL }}
+          STAGE_BASE_URL: ${{ secrets.STAGE_BASE_URL }}
         run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const required = ['STANDARD_USER', 'LOCKED_OUT_USER', 'PASSWORD'];
+          const missing = required.filter((key) => !process.env[key] || !process.env[key].trim());
+          if (missing.length) {
+            console.error('Missing GitHub Actions secrets: ' + missing.join(', '));
+            console.error('Add them on the "' + process.env.ENV + '" environment, or as repository secrets.');
+            console.error('Settings → Secrets and variables → Actions. Names must match exactly.');
+            process.exit(1);
+          }
+          const keys = [...required, 'DEV_BASE_URL', 'QA_BASE_URL', 'STAGE_BASE_URL'];
+          const lines = ['ENV=' + JSON.stringify(process.env.ENV), 'HEADED=false'];
+          for (const key of keys) {
+            const value = process.env[key] && process.env[key].trim();
+            if (value) lines.push(key + '=' + JSON.stringify(value));
+          }
+          fs.writeFileSync('.env', lines.join('\n') + '\n', { mode: 0o600 });
+          NODE
           if [ -n "$CUCUMBER_TAGS" ]; then
-            npx cross-env ENV="$ENV" cucumber-js --tags "$CUCUMBER_TAGS"
+            npx cucumber-js --tags "$CUCUMBER_TAGS"
           else
-            npx cross-env ENV="$ENV" cucumber-js
+            npx cucumber-js
           fi
 
       - name: Upload test report

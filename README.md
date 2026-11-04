@@ -30,7 +30,7 @@ GitHub Actions runs the QA suite on every push to `main` or `master` and on ever
 
 Run another environment from the Actions tab with **Run workflow**. You can choose `dev`, `qa`, or `stage`, and optionally pass a Cucumber tag such as `@smoke`.
 
-Add these repository secrets before the workflow can log in: `STANDARD_USER`, `LOCKED_OUT_USER`, and `PASSWORD`. Optional URL secrets are `DEV_BASE_URL`, `QA_BASE_URL`, and `STAGE_BASE_URL`.
+Add `STANDARD_USER`, `LOCKED_OUT_USER`, and `PASSWORD` before the workflow can log in. Put them in **Settings → Secrets and variables → Actions**, either as repository secrets or on the GitHub Environment named `qa` (and `dev` or `stage` if you run those). The names have to match exactly. Optional URL secrets are `DEV_BASE_URL`, `QA_BASE_URL`, and `STAGE_BASE_URL`. The workflow writes those values to `.env` on the runner only.
 
 ## Layout
 
